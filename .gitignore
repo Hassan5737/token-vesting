@@ -1,0 +1,22 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Foundry build artifacts
+out/
+cache/
+broadcast/
+
+# Solidity coverage
+coverage/
+lcov.info
+
+# Development tools
+.vscode/
+.idea/
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
