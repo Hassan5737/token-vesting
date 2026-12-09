@@ -4,6 +4,7 @@ import { Timeline } from './components/Timeline';
 import { Simulator } from './components/Simulator';
 import { ReleasePanel } from './components/ReleasePanel';
 import { ReleaseHistory } from './components/ReleaseHistory';
+import { StorySections } from './components/StorySections';
 import { useVesting } from './hooks/useVesting';
 import { useNow } from './hooks/useNow';
 import { fundingState } from './lib/vesting';
@@ -38,16 +39,23 @@ export default function App() {
           }}
         />
         <ReleaseHistory snapshot={data} />
+        <StorySections />
 
-        <footer className="pt-10">
-          <div className="flex flex-col gap-4 border-t border-ink-100/10 pt-6 sm:flex-row sm:items-end sm:justify-between">
+        <footer className="py-10">
+          <div className="flex flex-col gap-6 border-t border-ink-100/10 pt-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="font-display text-xl text-ink-100">Token Vesting</p>
+              <p className="font-display text-2xl text-ink-100">Token Vesting</p>
               <p className="mt-2 max-w-xl text-sm leading-6 text-ink-400">
-                Built by Hassan Ahmed. Read-only dashboard for a verified Sepolia vesting contract.
+                Built by Hassan Ahmed. A read-only dashboard for a verified ERC-20 vesting contract on Ethereum Sepolia.
+              </p>
+              <p className="mt-4 font-mono text-[11px] tracking-[0.08em] text-ink-500">
+                Contract: 0xe1Fd63B137bb4B2Cf7c00E2Aef767C5784F0AD22
               </p>
             </div>
-            <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-ink-300">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-ink-300">
+              <a href="https://github.com/Hassan5737/token-vesting" target="_blank" rel="noreferrer" className="hover:text-ink-100">
+                Repository
+              </a>
               <a href="https://github.com/Hassan5737" target="_blank" rel="noreferrer" className="hover:text-ink-100">
                 GitHub
               </a>
