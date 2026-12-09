@@ -3,6 +3,7 @@ import { Dashboard } from './components/Dashboard';
 import { Timeline } from './components/Timeline';
 import { Simulator } from './components/Simulator';
 import { ReleasePanel } from './components/ReleasePanel';
+import { ReleaseHistory } from './components/ReleaseHistory';
 import { useVesting } from './hooks/useVesting';
 import { useNow } from './hooks/useNow';
 import { fundingState } from './lib/vesting';
@@ -36,6 +37,7 @@ export default function App() {
             void refetch();
           }}
         />
+        <ReleaseHistory snapshot={data} />
 
         <footer className="pt-10">
           <div className="flex flex-col gap-4 border-t border-ink-100/10 pt-6 sm:flex-row sm:items-end sm:justify-between">
