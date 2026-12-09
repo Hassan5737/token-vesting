@@ -9,7 +9,7 @@ export const BENEFICIARY_ADDRESS = '0xeAcE4A5a0080d60aeCE321949D158bE53D450Bc1' 
 
 export const DEPLOYMENT_TX =
   '0x51ae1e44691aeb2f603f70f1fa5e8cca395f475ffdd68b9fedf1be78aff8c37e' as const;
-export const DEPLOY_BLOCK = 9_820_000n;
+export const DEPLOY_BLOCK = 12_295_771n;
 
 export const EXPLORERS = {
   etherscan: {
