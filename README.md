@@ -316,4 +316,64 @@ npm run build    # typecheck + production build
 
 The frontend is configured for the deployed Sepolia contract in `frontend/src/config/contracts.ts` and reads via public RPC fallbacks (no API key required for basic reads).
 
+## Project Structure
+
+```text
+.
+├── src/
+│   └── TokenVesting.sol            # Vesting contract
+├── script/
+│   └── DeployTokenVesting.s.sol    # Foundry deploy script
+├── test/
+│   └── TokenVesting.t.sol          # Foundry test suite (20 tests)
+├── frontend/
+│   ├── src/
+│   │   ├── components/             # Dashboard, timeline, simulator, release panel, UI
+│   │   ├── config/                 # Contract addresses/ABI, wagmi config
+│   │   ├── hooks/                  # On-chain read/write hooks
+│   │   └── lib/                    # Vesting math + unit tests
+│   ├── public/                     # Fonts and static assets
+│   └── vercel.json                 # SPA rewrite for Vercel
+├── docs/images/                    # README screenshots (live site)
+├── foundry.toml
+├── Makefile
+└── README.md
+```
+
+## Security Considerations and Limitations
+
+- **Not audited.** This is a portfolio/testnet project, not production-audited financial infrastructure.
+- **Testnet demo, not funded.** On-chain balance is currently `0` USDC and no release has occurred; the UI and contract support release, but there is nothing to release right now.
+- **Single beneficiary, single schedule.** The contract is purpose-built for one beneficiary and one vesting plan (no admin, no revoke, no pause, no cliff/beneficiary changes).
+- **Permissionless `release()` is intentional.** Anyone can trigger a release, but tokens can only go to the configured beneficiary.
+- **Token compatibility assumption.** The contract uses `SafeERC20` and was designed around a standard 6-decimal ERC-20 (USDC). Non-standard tokens still require careful review.
+- **Public RPC dependency.** The frontend relies on public Sepolia RPC endpoints with fallback/ranking; RPC outages or rate limits can delay reads.
+- **No backend/indexer.** Release history is derived from on-chain logs scanned from the deploy block.
+
+## Design Decisions
+
+- **Interval-based vesting (90 days) instead of per-second dripping:** matches the product requirement and makes unlocks easy to reason about.
+- **Permissionless release:** removes operator dependency; the worst case is someone paying gas to send already-vested tokens to the rightful beneficiary.
+- **`SafeERC20`:** safer token transfer handling than a raw ERC-20 call.
+- **Reads without wallet:** public RPC fallback means anyone can inspect the state without connecting a wallet.
+- **Simulator uses the same formula:** the UI can explain "what happens at month 6?" without pretending a local simulation is on-chain truth.
+- **Honest empty state:** the UI shows "not funded / before cliff / nothing releasable" instead of fake demo numbers.
+
+## More Web3 Projects
+
+- [CrowdFund](https://crowd-fund-dapp-seven.vercel.app/) - milestone-based crowdfunding with on-chain contribution tracking. ([Repo](https://github.com/Hassan5737/crowd-fund-dapp))
+- [DeFi Savings](https://defi-savings.vercel.app/) - savings vault style DeFi app focused on deposits and yield flow. ([Repo](https://github.com/Hassan5737/defi-savings))
+- [NFT Marketplace](https://nft-marketplace-vert-zeta.vercel.app/) - NFT listing and purchase flow with wallet-connected UX. ([Repo](https://github.com/Hassan5737/NFT-Marketplace))
+- [Stablecoin](https://stablecoin-mu.vercel.app/) - stablecoin-focused Web3 project with contract-backed UI. ([Repo](https://github.com/Hassan5737/Stablecoin))
+
+## Author
+
+**Hassan Ahmed Hassan**  
+GitHub: [@Hassan5737](https://github.com/Hassan5737)
+
+## License
+
+[MIT](./LICENSE) (c) 2026 Hassan Assad
+
 [Back to top](#token-vesting)
+
