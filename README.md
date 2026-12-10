@@ -108,7 +108,7 @@ Guided tour:
 - Read functions for `vestedAmount()` and `releasableAmount()`.
 - Permissionless `release()`: anyone can call it, but tokens always go to the beneficiary.
 - Emits `TokensReleased` for off-chain tracking.
-- Uses OpenZeppelin `SafeERC20` for token transfers.
+- Uses OpenZeppelin `SafeERC20` for token transfers and checks for zero addresses.
 
 ### Frontend
 
@@ -119,5 +119,45 @@ Guided tour:
 - Release history from ERC-20 `Transfer` logs (bounded scan from deploy block).
 - Clear handling for the real current state: before cliff, zero vested, zero balance, not funded.
 - Responsive layout (mobile to desktop), accessible labels/landmarks, and reduced-motion support.
+
+## How Vesting Works Here
+
+This deployment uses the exact parameters encoded in the Sepolia contract:
+
+| Parameter | Value |
+|---|---:|
+| Token | USDC (`0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238`, 6 decimals) |
+| Beneficiary | `0xeAcE4A5a0080d60aeCE321949D158bE53D450Bc1` |
+| Total allocation | `100000000` raw units = **100 USDC** |
+| Start | `1796789565` (2026-12-09 04:12:45 UTC) |
+| Cliff | `1804565565` (2027-03-09 04:12:45 UTC), 90 days after start |
+| Duration | `31104000` seconds (360 days / 12 months) |
+| Interval | `7776000` seconds (90 days) |
+| End | `1827893565` (2027-12-04 04:12:45 UTC) |
+
+**Formula (as implemented):**
+
+```text
+if timestamp < cliff: 0
+if timestamp >= start + duration: totalAmount
+else:
+  elapsedIntervals = (timestamp - start) / INTERVAL_DURATION   // integer division
+  vested = (totalAmount * elapsedIntervals * INTERVAL_DURATION) / duration
+releasable = vested - released
+```
+
+The key detail is integer division: tokens unlock only at completed 90-day intervals, not continuously every second.
+
+**Example schedule (100 USDC):**
+
+| Time | Elapsed intervals | Vested | Newly unlocked |
+|---|---:|---:|---:|
+| Before cliff (< 2027-03-09) | 0 | 0 USDC | 0 USDC |
+| 3 months (cliff) | 1 | 25 USDC | 25 USDC |
+| 6 months | 2 | 50 USDC | 25 USDC |
+| 9 months | 3 | 75 USDC | 25 USDC |
+| 12 months (end) | 4 | 100 USDC | 25 USDC |
+
+The frontend simulator uses the same schedule math in TypeScript/BigInt (`frontend/src/lib/vesting.ts`) and is covered by unit tests.
 
 [Back to top](#token-vesting)
