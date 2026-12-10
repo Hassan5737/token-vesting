@@ -192,4 +192,128 @@ The frontend never needs a backend. Reads go directly to chain through public RP
 
 **Live on-chain status (read via `cast` on 2026-12-10):** `totalAmount=100000000` (100 USDC), `released=0`, `vestedAmount=0`, `releasableAmount=0`, `balanceOf(vesting)=0`. The contract is deployed but not funded, and the cliff has not passed.
 
+## Engineering Quality
+
+### Smart contract (Foundry)
+
+Command: `forge test`
+
+```text
+Ran 1 test suite in 22.87ms (7.95ms CPU time): 20 tests passed, 0 failed, 0 skipped (20 total tests)
+```
+
+Command: `forge coverage --report summary`
+
+| File | % Lines | % Statements | % Branches | % Funcs |
+|---|---:|---:|---:|---:|
+| `src/TokenVesting.sol` | 100.00% (27/27) | 100.00% (22/22) | 87.50% (7/8) | 100.00% (4/4) |
+| Total | 100.00% (27/27) | 100.00% (22/22) | 87.50% (7/8) | 100.00% (4/4) |
+
+The 20 tests cover constructor validation (zero addresses, zero amount, cliff > duration), cliff/interval vesting math, release behavior, and event emission.
+
+### Frontend (Vitest)
+
+Command: `cd frontend && npm run test -- --run`
+
+```text
+Test Files  1 passed (1)
+Tests       14 passed (14)
+```
+
+The frontend tests cover the mirrored vesting math (before start, before cliff, at cliff, each interval, end, and released subtraction) used by the simulator.
+
+### Lighthouse (live demo, 2026-12-10)
+
+Lighthouse was run against `https://token-vesting-navy.vercel.app`.
+
+| Mode | Performance | Accessibility | Best Practices | SEO |
+|---|---:|---:|---:|---:|
+| Mobile | 65 | 100 | 96 | 100 |
+| Desktop | 94 | 100 | 96 | 100 |
+
+Notes: the desktop score is strong; the mobile performance score is lower (LCP-heavy on a first load of the animated, data-fetching landing page). This is reported honestly rather than hidden.
+
+## Tech Stack
+
+| Layer | Tools |
+|---|---|
+| Smart contract | Solidity `^0.8.31`, Foundry (`forge`/`cast`), OpenZeppelin (`SafeERC20`, `IERC20`) |
+| Tests / coverage | Forge tests, `forge coverage` |
+| Frontend | React 18, TypeScript 5 (strict), Vite 6, Tailwind CSS 3, Framer Motion |
+| Web3 client | wagmi v2, viem, TanStack Query |
+| Deployment | Vercel (frontend), Sepolia (contract) |
+
+## Getting Started
+
+### Prerequisites
+
+- [Foundry](https://book.getfoundry.sh/getting-started/installation) (`forge`, `cast`)
+- Node.js 18+ and npm
+- A Sepolia RPC URL (for on-chain scripts/reads)
+
+### 1) Clone and configure
+
+```bash
+git clone https://github.com/Hassan5737/token-vesting.git
+cd token-vesting
+```
+
+Create a local `.env` from the example (never commit secrets):
+
+```bash
+cp .env.example .env
+```
+
+`.env.example` variables:
+
+```env
+SEPOLIA_RPC_URL=
+PRIVATE_KEY=
+ETHERSCAN_API_KEY=
+```
+
+The Makefile also reads `TOKEN_ADDRESS`, `BENEFICIARY_ADDRESS`, `TOTAL_AMOUNT`, and `CONTRACT_ADDRESS` from the environment for deploy/verify/fund commands.
+
+### 2) Smart contract
+
+```bash
+forge install
+forge build
+forge test
+forge coverage --report summary
+```
+
+Useful Make targets (see `Makefile`):
+
+```bash
+make build
+make test
+make anvil
+make deploy-sepolia
+make verify-sepolia
+make check-vesting-sepolia
+make fund-vesting-sepolia
+```
+
+`make deploy-sepolia` / `make verify-sepolia` / `make fund-vesting-sepolia` require the relevant env vars to be set.
+
+### 3) Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Frontend commands:
+
+```bash
+npm run dev      # local dev server
+npm run lint     # ESLint
+npm run test     # Vitest
+npm run build    # typecheck + production build
+```
+
+The frontend is configured for the deployed Sepolia contract in `frontend/src/config/contracts.ts` and reads via public RPC fallbacks (no API key required for basic reads).
+
 [Back to top](#token-vesting)
