@@ -20,26 +20,28 @@ export default function App() {
       <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[520px] bg-[radial-gradient(ellipse_70%_60%_at_20%_0%,rgba(232,168,106,0.12),transparent_70%),radial-gradient(ellipse_40%_40%_at_80%_10%,rgba(216,154,140,0.08),transparent_70%)]" />
       <div className="relative z-10 mx-auto max-w-[1320px] px-5 pb-20 sm:px-8 lg:px-10">
         <Hero funded={funding ? funding.funded : null} loading={isLoading && !data} />
-        <Dashboard
-          snapshot={data}
-          now={now}
-          loading={isLoading || isFetching}
-          error={loadError}
-          onRetry={() => {
-            void refetch();
-          }}
-        />
-        <Timeline snapshot={data} now={now} />
-        <Simulator snapshot={data} />
-        <ReleasePanel
-          snapshot={data}
-          now={now}
-          onSettled={() => {
-            void refetch();
-          }}
-        />
-        <ReleaseHistory snapshot={data} />
-        <StorySections />
+        <main id="main-content">
+          <Dashboard
+            snapshot={data}
+            now={now}
+            loading={isLoading || isFetching}
+            error={loadError}
+            onRetry={() => {
+              void refetch();
+            }}
+          />
+          <Timeline snapshot={data} now={now} />
+          <Simulator snapshot={data} />
+          <ReleasePanel
+            snapshot={data}
+            now={now}
+            onSettled={() => {
+              void refetch();
+            }}
+          />
+          <ReleaseHistory snapshot={data} />
+          <StorySections />
+        </main>
 
         <footer className="py-10">
           <div className="flex flex-col gap-6 border-t border-ink-100/10 pt-6 md:flex-row md:items-end md:justify-between">
