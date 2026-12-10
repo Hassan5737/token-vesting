@@ -90,7 +90,8 @@ export function useReleaseHistory(tokenAddress: `0x${string}` | undefined) {
     queryKey: ['release-history', VESTING_ADDRESS, tokenAddress],
     queryFn: () => readReleaseHistory(tokenAddress as `0x${string}`),
     enabled: Boolean(tokenAddress),
-    refetchInterval: 30_000,
-    staleTime: 15_000,
+    refetchInterval: () => (document.visibilityState === 'hidden' ? 120_000 : 45_000),
+    refetchIntervalInBackground: false,
+    staleTime: 30_000,
   });
 }

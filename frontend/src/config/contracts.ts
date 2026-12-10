@@ -30,7 +30,7 @@ export const EXPLORERS = {
 } as const;
 
 export const RPC_URLS = [
-  'https://ethereum-sepolia.rpc.thyme.sh/public',
   'https://ethereum-sepolia-rpc.publicnode.com',
+  'https://ethereum-sepolia.gateway.tatum.io',
   'https://1rpc.io/sepolia',
 ] as const;

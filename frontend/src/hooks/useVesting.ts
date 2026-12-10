@@ -6,36 +6,40 @@ import { VESTING_ADDRESS } from '../config/contracts';
 import type { VestingSnapshot } from '../types/vesting';
 
 async function readVesting(): Promise<VestingSnapshot> {
-  const [
-    token,
-    beneficiary,
-    start,
-    cliff,
-    duration,
-    interval,
-    totalAmount,
-    released,
-    vestedAmount,
-    releasableAmount,
-  ] = await Promise.all([
-    publicClient.readContract({ address: VESTING_ADDRESS, abi: tokenVestingAbi, functionName: 'token' }),
-    publicClient.readContract({ address: VESTING_ADDRESS, abi: tokenVestingAbi, functionName: 'beneficiary' }),
-    publicClient.readContract({ address: VESTING_ADDRESS, abi: tokenVestingAbi, functionName: 'start' }),
-    publicClient.readContract({ address: VESTING_ADDRESS, abi: tokenVestingAbi, functionName: 'cliff' }),
-    publicClient.readContract({ address: VESTING_ADDRESS, abi: tokenVestingAbi, functionName: 'duration' }),
-    publicClient.readContract({ address: VESTING_ADDRESS, abi: tokenVestingAbi, functionName: 'INTERVAL' }),
-    publicClient.readContract({ address: VESTING_ADDRESS, abi: tokenVestingAbi, functionName: 'totalAmount' }),
-    publicClient.readContract({ address: VESTING_ADDRESS, abi: tokenVestingAbi, functionName: 'released' }),
-    publicClient.readContract({ address: VESTING_ADDRESS, abi: tokenVestingAbi, functionName: 'vestedAmount' }),
-    publicClient.readContract({ address: VESTING_ADDRESS, abi: tokenVestingAbi, functionName: 'releasableAmount' }),
-  ]);
+  const vestingContract = {
+    address: VESTING_ADDRESS,
+    abi: tokenVestingAbi,
+  } as const;
 
-  const [tokenBalance, decimals, symbol, name] = await Promise.all([
-    publicClient.readContract({ address: token, abi: erc20Abi, functionName: 'balanceOf', args: [VESTING_ADDRESS] }),
-    publicClient.readContract({ address: token, abi: erc20Abi, functionName: 'decimals' }),
-    publicClient.readContract({ address: token, abi: erc20Abi, functionName: 'symbol' }),
-    publicClient.readContract({ address: token, abi: erc20Abi, functionName: 'name' }),
-  ]);
+  const results = await publicClient.multicall({
+    contracts: [
+      { ...vestingContract, functionName: 'token' },
+      { ...vestingContract, functionName: 'beneficiary' },
+      { ...vestingContract, functionName: 'start' },
+      { ...vestingContract, functionName: 'cliff' },
+      { ...vestingContract, functionName: 'duration' },
+      { ...vestingContract, functionName: 'INTERVAL' },
+      { ...vestingContract, functionName: 'totalAmount' },
+      { ...vestingContract, functionName: 'released' },
+      { ...vestingContract, functionName: 'vestedAmount' },
+      { ...vestingContract, functionName: 'releasableAmount' },
+    ],
+    allowFailure: false,
+  });
+
+  const [token, beneficiary, start, cliff, duration, interval, totalAmount, released, vestedAmount, releasableAmount] = results;
+
+  const tokenMeta = await publicClient.multicall({
+    contracts: [
+      { address: token, abi: erc20Abi, functionName: 'balanceOf', args: [VESTING_ADDRESS] },
+      { address: token, abi: erc20Abi, functionName: 'decimals' },
+      { address: token, abi: erc20Abi, functionName: 'symbol' },
+      { address: token, abi: erc20Abi, functionName: 'name' },
+    ],
+    allowFailure: false,
+  });
+
+  const [tokenBalance, decimals, symbol, name] = tokenMeta;
 
   return {
     token,
@@ -59,7 +63,8 @@ export function useVesting() {
   return useQuery({
     queryKey: ['vesting', VESTING_ADDRESS],
     queryFn: readVesting,
-    refetchInterval: 12_000,
-    staleTime: 6_000,
+    refetchInterval: () => (document.visibilityState === 'hidden' ? 60_000 : 20_000),
+    refetchIntervalInBackground: false,
+    staleTime: 10_000,
   });
 }
