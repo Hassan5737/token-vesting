@@ -67,4 +67,57 @@ This project puts the schedule in a smart contract and makes the contract state 
 
 The result is a vesting flow that a recruiter, auditor, or teammate can understand in a minute: what is locked, what is vested, what is releasable, and why.
 
+## Live Demo
+
+**Live app:** [token-vesting-navy.vercel.app](https://token-vesting-navy.vercel.app)
+
+Guided tour:
+
+1. Open the **Dashboard** to see live on-chain values (total allocation, vested, released, releasable, and contract balance).
+2. Use the **Time Travel Simulator** to scrub the schedule and see how vested/releasable amounts change at the cliff and each 90-day unlock.
+3. Check the **Release panel** to see why release is disabled right now (before cliff, nothing releasable, contract not funded).
+4. Follow the explorer links to inspect the verified contract source and the deployment transaction on Sepolia.
+
+> Note: this is a Sepolia testnet demo. The contract is not funded (`USDC balanceOf(contract) = 0`) and no tokens have been released. The UI is designed to show this state honestly.
+
+## Screenshots
+
+| Dashboard | Vesting timeline |
+|---|---|
+| ![Live dashboard showing on-chain vesting values](./docs/images/dashboard.png) | ![Vesting timeline with cliff and unlock steps](./docs/images/timeline.png) |
+
+| Time travel simulator | Release panel |
+|---|---|
+| ![Time travel simulator showing vested amount over time](./docs/images/simulator.png) | ![Release panel showing wallet and release state](./docs/images/release-panel.png) |
+
+| How it works | Honest limitations |
+|---|---|
+| ![How the vesting contract works section](./docs/images/how-it-works.png) | ![Limitations and footer section](./docs/images/limitations.png) |
+
+<p align="center">
+  <img src="./docs/images/mobile.png" alt="Mobile view of the vesting dashboard" width="320" />
+</p>
+
+## Features
+
+### Smart contract
+
+- ERC-20 vesting for a single beneficiary and a single token allocation.
+- Configurable start timestamp, cliff duration, total vesting duration, and total amount.
+- Fixed 90-day vesting interval with cumulative unlocks.
+- Read functions for `vestedAmount()` and `releasableAmount()`.
+- Permissionless `release()`: anyone can call it, but tokens always go to the beneficiary.
+- Emits `TokensReleased` for off-chain tracking.
+- Uses OpenZeppelin `SafeERC20` for token transfers.
+
+### Frontend
+
+- Live dashboard reads contract and token state from Sepolia (public RPC fallback, no wallet required for reads).
+- Timeline visualization with cliff and 90-day unlock markers.
+- Time travel simulator (client-side BigInt math mirroring the contract) with a "what-if" table.
+- Release panel with injected-wallet connect, network check/switch to Sepolia, transaction states, and friendly revert messages.
+- Release history from ERC-20 `Transfer` logs (bounded scan from deploy block).
+- Clear handling for the real current state: before cliff, zero vested, zero balance, not funded.
+- Responsive layout (mobile to desktop), accessible labels/landmarks, and reduced-motion support.
+
 [Back to top](#token-vesting)
