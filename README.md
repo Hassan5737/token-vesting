@@ -160,4 +160,36 @@ The key detail is integer division: tokens unlock only at completed 90-day inter
 
 The frontend simulator uses the same schedule math in TypeScript/BigInt (`frontend/src/lib/vesting.ts`) and is covered by unit tests.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  U[User / Browser] --> FE[React + Vite frontend]
+  FE -->|wagmi / viem read calls<br/>multicall + public RPC fallback| RPC[Sepolia public RPC]
+  RPC --> TV[TokenVesting contract]
+  RPC --> USDC[USDC ERC-20 contract]
+  TV -->|safeTransfer on release| USDC
+  USDC -->|tokens to beneficiary| B[Beneficiary wallet]
+  FE -->|release() via injected wallet| TV
+  FE -->|Transfer logs from deploy block| RPC
+  S[Deployer / funding source] -. funds USDC .-> TV
+```
+
+The frontend never needs a backend. Reads go directly to chain through public RPCs; writes happen only when a connected wallet calls `release()`.
+
+## Deployed Contract and Verification
+
+| Item | Value |
+|---|---|
+| Network | Sepolia (chain ID `11155111`) |
+| TokenVesting contract | [`0xe1Fd63B137bb4B2Cf7c00E2Aef767C5784F0AD22`](https://sepolia.etherscan.io/address/0xe1Fd63B137bb4B2Cf7c00E2Aef767C5784F0AD22) |
+| Deployment tx | [`0x51ae1e44691aeb2f603f70f1fa5e8cca395f475ffdd68b9fedf1be78aff8c37e`](https://sepolia.etherscan.io/tx/0x51ae1e44691aeb2f603f70f1fa5e8cca395f475ffdd68b9fedf1be78aff8c37e) |
+| Deployer | [`0x708f5b324aCcC61c9bfc30bF10653783e3680d4E`](https://sepolia.etherscan.io/address/0x708f5b324aCcC61c9bfc30bF10653783e3680d4E) |
+| Token (USDC) | [`0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238`](https://sepolia.etherscan.io/address/0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238) |
+| Etherscan (source) | [Address / code page](https://sepolia.etherscan.io/address/0xe1Fd63B137bb4B2Cf7c00E2Aef767C5784F0AD22#code) (page loads; API key required for source-code API check) |
+| Blockscout | [Verified contract page](https://eth-sepolia.blockscout.com/address/0xe1Fd63B137bb4B2Cf7c00E2Aef767C5784F0AD22?tab=contract) (Blockscout API reports `is_verified=true`) |
+| Sourcify | [Exact match](https://repo.sourcify.dev/contracts/full_match/11155111/0xe1Fd63B137bb4B2Cf7c00E2Aef767C5784F0AD22/) (API: `exact_match`, verified 2026-12-09T04:16:49Z) |
+
+**Live on-chain status (read via `cast` on 2026-12-10):** `totalAmount=100000000` (100 USDC), `released=0`, `vestedAmount=0`, `releasableAmount=0`, `balanceOf(vesting)=0`. The contract is deployed but not funded, and the cliff has not passed.
+
 [Back to top](#token-vesting)
